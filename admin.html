@@ -58,7 +58,7 @@ const $ = id => document.getElementById(id);
 function status(message){ $("status").textContent = message; }
 
 async function loadWallpapers(){
-  const {data,error}=await client.from("wallpapers")
+  const {data,error}=await client.from("Wallpapers")
     .select("*").order("created_at",{ascending:false});
 
   if(error){status(error.message);return;}
@@ -123,15 +123,15 @@ $("uploadBtn").onclick=async()=>{
   const filename=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
 
   const {error:uploadError}=await client.storage
-    .from("wallpapers")
+    .from("Wallpapers")
     .upload(filename,file);
 
   if(uploadError){status(uploadError.message);return;}
 
   const {data:urlData}=client.storage
-    .from("wallpapers").getPublicUrl(filename);
+    .from("Wallpapers").getPublicUrl(filename);
 
-  const {error:dbError}=await client.from("wallpapers").insert({
+  const {error:dbError}=await client.from("Wallpapers").insert({
     title:title,
     image_url:urlData.publicUrl,
     category:$("category").value,
@@ -156,11 +156,11 @@ async function deleteWallpaper(item){
   const filename=item.image_url.split("/wallpapers/").pop();
 
   const {error:storageError}=await client.storage
-    .from("wallpapers").remove([decodeURIComponent(filename)]);
+    .from("Wallpapers").remove([decodeURIComponent(filename)]);
 
   if(storageError){status(storageError.message);return;}
 
-  const {error}=await client.from("wallpapers")
+  const {error}=await client.from("Wallpapers")
     .delete().eq("id",item.id);
 
   if(error){status(error.message);return;}
